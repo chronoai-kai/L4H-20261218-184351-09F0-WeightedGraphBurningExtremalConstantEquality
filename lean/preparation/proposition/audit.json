@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The one-vertex connected graph is admitted and has positive delay. The connectedness witness rules out empty graphs.",
+      "clause": "graph-and-delay-domain",
+      "conclusion": "Admissibility covers all such graphs and delays. A finite carrier can be relabeled as a Fin type while preserving all target quantities.",
+      "definitions": "SimpleGraph supplies a symmetric loopless adjacency relation and Fintype gives finite cardinality. Connected entails a nonempty vertex type.",
+      "dependencies": "Connectedness, adjacency and finite cardinality come from Mathlib. The positivity condition is explicit in both approximation branches.",
+      "hypotheses": "Natural-number weights with a pointwise strict positivity condition realize exactly the positive integer delays in Yu's Sections 1 and 2.",
+      "nonvacuity": "For a numerical example, the one-vertex graph with weight one meets the structural and weight hypotheses.",
+      "quantifiers": "The upper branch quantifies over every finite vertex type, graph and weight function. The lower branch supplies the same data existentially.",
+      "scope_and_credit": "Yu's preliminaries specify finite simple connected graphs. The source model and its positive delays are credited to Abdoli Masinan and coauthors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A vertex ignited by transmission in the selection round can also be that round's selected source if it was inactive through the preceding round.",
+      "clause": "legal-source-calendar",
+      "conclusion": "Calendar legality imposes exactly the one-source limit and checks inactivity at the correct side of the round boundary.",
+      "definitions": "The calendar has type ℕ to Option V and index t denotes round t plus one. Legal queries ActiveBy through round t.",
+      "dependencies": "The source constructor sets the one-based indexing and the transmit constructor makes arrival in the selection round possible.",
+      "hypotheses": "A source must be inactive at the start of its selection round. Idle rounds impose no eligibility test and let scheduled transmissions proceed.",
+      "nonvacuity": "Selecting a single vertex at index zero and leaving every other index empty is legal because there is no activation by round zero.",
+      "quantifiers": "At every natural index t a calendar has zero or one selected vertex. The legality check applies to every selected vertex at every index.",
+      "scope_and_credit": "Yu's introduction cites Definition 2.1 of Abdoli Masinan and coauthors for source eligibility and concurrent transmission.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Activation persists under increasing the deadline. Multiple arrivals, including one simultaneous with selection, preserve the first activation round.",
+      "clause": "first-activation-and-propagation",
+      "conclusion": "Induction on derivations gives soundness because actual first activation at or before t causes arrival by t plus the sender weight. Induction on physical first-activation rounds gives completeness using the actual first activation of each sender.",
+      "definitions": "The source constructor activates at its indexed round. The transmit constructor adds the sending vertex's weight to the sender's activation deadline.",
+      "dependencies": "The monotonicity lemma lifts an ActiveBy proof to later deadlines. Connected paths supply finitely many transmission steps for feasibility.",
+      "hypotheses": "Positive weights make every physical propagation step start at a strictly earlier round. Physical activation persists after its first occurrence.",
+      "nonvacuity": "On a two-vertex edge, a round-one source of weight one activates its neighbor by round two regardless of the neighbor's own positive delay.",
+      "quantifiers": "Each ActiveBy derivation concerns a fixed calendar and ends at a vertex by a deadline. Every transmission step has an adjacent sender and receiver.",
+      "scope_and_credit": "This by-round formulation preserves the first-activation outcomes specified in Yu's introduction and in the cited model definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A nonempty graph cannot complete in round zero. Vertices may still have unexpired transmission delays when every vertex is active.",
+      "clause": "least-legal-completion",
+      "conclusion": "The result is the earliest possible end-of-round completion over legal schedules, as in the source's definition of the burning number.",
+      "definitions": "Completes is universal over vertices and IsLeast identifies the attained infimum of feasible natural-number deadlines. Nat.find chooses that minimum.",
+      "dependencies": "The one-source existence proof uses connected walks, activation monotonicity and finite supremum. Nat.find_spec and Nat.find_min' give attainment and minimality.",
+      "hypotheses": "The calendar must satisfy Legal as well as Completes. Finiteness and connectedness ensure a completion deadline exists.",
+      "nonvacuity": "One initial source reaches each vertex along a finite walk. The maximum of the finitely many activation deadlines is a feasible round.",
+      "quantifiers": "For a fixed graph and delay function, feasible rounds are those for which there exists a calendar activating every vertex by that round.",
+      "scope_and_credit": "Yu's introduction and the model's Definition 2.1 use minimum completion over legal schedules. This optimization precedes normalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A family with one coordinate fixed eventually leaves the joint tails even if the product grows unboundedly.",
+      "clause": "normalization-and-joint-tail",
+      "conclusion": "The normalized quantity is the least completion round divided by the real square root of n times maximum delay. The nested joint tails give the infimum of tail suprema.",
+      "definitions": "Fintype.card gives n and the finite supremum of all positive vertex weights gives the maximum delay. The denominator takes the square root after real multiplication.",
+      "dependencies": "The ratio depends on burningNumber, Fintype.card, maximumDelay and Real.sqrt. The bound of Theorem 1.4(c) controls the joint tails as a consequence of its product limit.",
+      "hypotheses": "The same nonempty graph and positive-delay hypotheses ensure the denominator is strictly positive for every admissible instance.",
+      "nonvacuity": "For any threshold, a path on at least that many vertices with sufficiently large constant positive weight lies in the required joint tail.",
+      "quantifiers": "Both approximation branches use one common threshold on the two independent coordinates, the order and maximum delay.",
+      "scope_and_credit": "The normalization and simultaneous divergence come from Yu's S5.p1 and are rendered equivalently in both frozen languages.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The displayed inequality admits equality at c plus epsilon. Positivity of epsilon allows tail selection even when the infimum is unattained.",
+      "clause": "uniform-upper-approximation",
+      "conclusion": "The clause gives C star at most c by shrinking epsilon. If the infimum is at most c, some tail supremum is strictly below c plus epsilon.",
+      "definitions": "The supremum of ratios in this tail is at most c plus epsilon precisely when every ratio in the tail is at most c plus epsilon.",
+      "dependencies": "The argument uses the order properties of the infimum of the bounded tail suprema and the exact burning ratio. Universal quantification supplies the uniformity.",
+      "hypotheses": "M is selected before the graph and weight function. The domain imposes connectedness and positive finite vertex weights independently of the threshold.",
+      "nonvacuity": "Every tail has admissible instances. Yu's general upper bound makes this infimum finite and its approximation by tail suprema meaningful.",
+      "quantifiers": "For every positive real epsilon there is a natural threshold M that works for every admissible instance satisfying both coordinate bounds.",
+      "scope_and_credit": "At the proposed constant this is the sharp upper bound needed for a positive answer. Theorem 1.4(c) in Yu gives the larger published upper estimate.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The inequality is strict at the lower approximate level and asks for neither an exact maximizer nor an instance with ratio at least c.",
+      "clause": "cofinal-lower-approximation",
+      "conclusion": "This clause gives C star at least c by shrinking epsilon. Conversely, C star at least c implies each tail supremum exceeds c minus any positive epsilon.",
+      "definitions": "A ratio strictly above c minus epsilon exists in a tail if its supremum is strictly above that level. The witness may depend on both inputs.",
+      "dependencies": "The equivalence uses the supremum property of each nonempty bounded tail. The published family gives independent mathematical evidence for this direction.",
+      "hypotheses": "The witness brings its finite carrier, connected graph and everywhere positive delays. Both graph order and maximum delay satisfy the same M.",
+      "nonvacuity": "Yu's q equals two family has maximum delay W and order 5 * (floor(3W/4) + 1). Its proved ratio lower estimate tends to c as W grows.",
+      "quantifiers": "For every positive real epsilon and every natural threshold M, some finite connected weighted graph satisfies both bounds and exceeds c minus epsilon.",
+      "scope_and_credit": "Yu proves this lower direction in Theorem 1.3(a). The equality question asks whether the bound supplied by those witnesses is sharp.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "No maximizer of a tail or attainment of the numerical constant is required. The radical is exact and the paper's decimal is only an approximation.",
+      "clause": "specific-equality",
+      "conclusion": "Their conjunction is equivalent to C star equaling four divided by the square root of fifteen, the equality expressly proposed by Yu.",
+      "definitions": "The expression four divided by Real.sqrt fifteen is the exact positive radical displayed in the second sentence of Question 5.1.",
+      "dependencies": "The closed proposition depends on IsJointLimsup and the burning ratio. Yu's source gives the value and the wider question that contextualizes it.",
+      "hypotheses": "Both component clauses retain the same admissible data, positive epsilon and joint tails described immediately before the paper's question.",
+      "nonvacuity": "The paper's upper and lower estimates bound the finite real constant and Theorem 1.3(a) already supplies the lower approximation at this value.",
+      "quantifiers": "The closed proposition instantiates the conjunction of uniform upper and cofinal lower approximation at one explicit real number.",
+      "scope_and_credit": "The paper credits Tianxing Yu with the specific equality and separately asks for the exact value in general. The latter would remain unresolved by disproof alone.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "2f39faf54f10d46c32da8dd0dfb205d00e464129d94242b4f1f6529dfbecf415",
+  "repository": "lean4human/L4H-20261218-184351-09F0-WeightedGraphBurningExtremalConstantEquality",
+  "reviewer_operation": "site-review-ROVaZ1Ux9UFOLnJxLTNyYx4jhCI1vJRF7Qg_EC09tic",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The exact equality at S5.Thmtheorem1 is read with S5.p1 and the corresponding text extraction. Yu's Sections 1 and 2 give the firing rule, source eligibility, least completion round and finite simple connected domain. The eight clauses track domain, calendar, propagation, optimization, normalization and joint tails, both approximation directions and the radical. The first sentence asks the broader exact-value question and falls outside this expressly selected equality.",
+  "source_digest": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666",
+  "target_id": "proposition"
+}
