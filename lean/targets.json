@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261218-184351-09F0-WeightedGraphBurningExtremalConstantEquality",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "c067a58eb7f5de6cafdeb2ff2b5857024a7cbccb69542d4744341403e92495eb",
+      "source": {
+        "revision": "0d45440038085e7857bcdfde6456c57ec4e18aa7",
+        "path": "README.md",
+        "sha256": "406cf35e2e6cd0452c04a175a22cb2e8793cc81844a322dc909926730a49847b",
+        "authors": [
+          "Tianxing Yu"
+        ],
+        "locator": "Section 5, Question 5.1, page 10, the equality asked in the second sentence",
+        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani defined the burning model. Yu established the lower bound in Theorem 1.3(a) and the upper bound in Theorem 1.4(c), then asked whether the extremal constant equals the lower bound."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let \\(G\\) be a nonempty finite simple connected graph. Each vertex \\(v\\) has a positive integer transmission delay \\(w(v)\\). Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\).\n\nAll vertices are inactive before round \\(1\\). In each round a legal source calendar either leaves the round empty or selects one vertex that was inactive at the start of the round. A source activates immediately. A vertex \\(v\\) first activated in round \\(t\\) transmits fire to all its neighbors in round \\(t+w(v)\\). An inactive neighbor activates upon receiving fire. Each vertex retains its first activation time and stays active. Source selection and transmission in the same round occur concurrently. Define \\(b_w(G)\\) as the minimum \\(k\\) for which some legal calendar has activated every vertex by the end of round \\(k\\).\n\nTake the upper limit of \\(b_w(G)/\\sqrt{n w_{\\max}}\\) over all such graphs and delay functions as both \\(n\\) and \\(w_{\\max}\\) tend to infinity. Explicitly,\n\\[\nC^*=\\inf_{M\\in\\mathbb N}\\ \\sup_{\\substack{(G,w)\\\\ n\\ge M,\\ w_{\\max}\\ge M}}\n     \\frac{b_w(G)}{\\sqrt{n w_{\\max}}}.\n\\]\nIs \\(C^*=4/\\sqrt{15}\\)? For \\(c=4/\\sqrt{15}\\), this asks whether both of the following hold.\n\n1. For every \\(\\varepsilon>0\\) there is an \\(M\\in\\mathbb N\\) such that every admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) has ratio at most \\(c+\\varepsilon\\).\n2. For every \\(\\varepsilon>0\\) and every \\(M\\in\\mathbb N\\) there is an admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) and ratio greater than \\(c-\\varepsilon\\).",
+          "title": "Sharpness of Yu's asymptotic lower bound for vertex-weighted graph burning",
+          "value": "A proof gives the exact extremal constant. A disproof and Yu's lower bound imply that the constant is strictly larger than the proposed value, leaving its exact value to be determined."
+        },
+        "zh": {
+          "statement": "设 \\(G\\) 为非空有限简单连通图，每个顶点 \\(v\\) 有正整数传播延迟 \\(w(v)\\)。记 \\(n=|V(G)|\\)、\\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\)。\n\n第 \\(1\\) 轮开始前，所有顶点均未激活。合法点火日历可以在每轮空过，或选取一个在该轮开始时尚未激活的顶点作为源点。源点当轮激活。顶点 \\(v\\) 若在第 \\(t\\) 轮首次激活，就在第 \\(t+w(v)\\) 轮向所有邻居传火。尚未激活的邻居收到火时立即激活。每个顶点保留首次激活的轮次，激活状态一直保留。同一轮内，源点选择与传火同时进行。将燃烧数 \\(b_w(G)\\) 定义为存在合法日历使所有顶点在第 \\(k\\) 轮结束时均已激活的最小轮次 \\(k\\)。\n\n遍历上述所有图与延迟函数，取比值 \\(b_w(G)/\\sqrt{n w_{\\max}}\\) 在 \\(n\\) 与 \\(w_{\\max}\\) 同时趋于无穷时的上极限。具体写作\n\\[\nC^*=\\inf_{M\\in\\mathbb N}\\ \\sup_{\\substack{(G,w)\\\\ n\\ge M,\\ w_{\\max}\\ge M}}\n     \\frac{b_w(G)}{\\sqrt{n w_{\\max}}}.\n\\]\n是否有 \\(C^*=4/\\sqrt{15}\\)？令 \\(c=4/\\sqrt{15}\\)，这等价于问以下两项是否都成立。\n\n1. 对任意 \\(\\varepsilon>0\\)，存在 \\(M\\in\\mathbb N\\)，使每个满足 \\(n\\ge M\\) 且 \\(w_{\\max}\\ge M\\) 的实例 \\((G,w)\\) 的比值都不超过 \\(c+\\varepsilon\\)。\n2. 对任意 \\(\\varepsilon>0\\) 和任意 \\(M\\in\\mathbb N\\)，存在一个满足 \\(n\\ge M\\) 且 \\(w_{\\max}\\ge M\\) 的实例 \\((G,w)\\)，其比值严格大于 \\(c-\\varepsilon\\)。",
+          "title": "Yu 的顶点加权图燃烧渐近下界是否最优",
+          "value": "证明该等式即可得到极端渐近常数的确值。否证该等式后，结合 Yu 的下界可知该常数严格大于所提的值，确值仍待确定。"
+        }
+      }
+    }
+  }
 }
