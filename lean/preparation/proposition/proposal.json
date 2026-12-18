@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(G\\) be a nonempty finite simple connected graph. Each vertex \\(v\\) has a positive integer transmission delay \\(w(v)\\). Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\).",
+      "id": "graph-and-delay-domain",
+      "lean_fragment": "    ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.Connected) (w : V → ℕ),\n      (∀ v, 0 < w v) → M ≤ Fintype.card V → M ≤ YuWeightedBurning.maximumDelay w →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "All vertices are inactive before round \\(1\\). In each round a legal source calendar either leaves the round empty or selects one vertex that was inactive at the start of the round.",
+      "id": "legal-source-calendar",
+      "lean_fragment": "/-- Index `t` selects at most one source in round `t + 1`. -/\nabbrev YuWeightedBurning.Calendar (V : Type*) := ℕ → Option V\n\n/-- Activation through a round, with delay charged at the sending vertex. -/\ninductive YuWeightedBurning.ActiveBy {V : Type*} (G : SimpleGraph V) (w : V → ℕ)\n    (S : YuWeightedBurning.Calendar V) : ℕ → V → Prop\n  | source {t r : ℕ} {v : V} (h : S t = some v) (ht : t + 1 ≤ r) :\n      YuWeightedBurning.ActiveBy G w S r v\n  | transmit {t r : ℕ} {u v : V} (h : YuWeightedBurning.ActiveBy G w S t u)\n      (e : G.Adj u v) (ht : t + w u ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n\n/-- Source eligibility in round `t + 1` is checked through round `t`. -/\ndef YuWeightedBurning.Legal {V : Type*} (G : SimpleGraph V) (w : V → ℕ)\n    (S : YuWeightedBurning.Calendar V) : Prop :=\n  ∀ t v, S t = some v → ¬ YuWeightedBurning.ActiveBy G w S t v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A source activates immediately. A vertex \\(v\\) first activated in round \\(t\\) transmits fire to all its neighbors in round \\(t+w(v)\\). An inactive neighbor activates upon receiving fire. Each vertex retains its first activation time and stays active. Source selection and transmission in the same round occur concurrently.",
+      "id": "first-activation-and-propagation",
+      "lean_fragment": "/-- Activation through a round, with delay charged at the sending vertex. -/\ninductive YuWeightedBurning.ActiveBy {V : Type*} (G : SimpleGraph V) (w : V → ℕ)\n    (S : YuWeightedBurning.Calendar V) : ℕ → V → Prop\n  | source {t r : ℕ} {v : V} (h : S t = some v) (ht : t + 1 ≤ r) :\n      YuWeightedBurning.ActiveBy G w S r v\n  | transmit {t r : ℕ} {u v : V} (h : YuWeightedBurning.ActiveBy G w S t u)\n      (e : G.Adj u v) (ht : t + w u ≤ r) : YuWeightedBurning.ActiveBy G w S r v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define \\(b_w(G)\\) as the minimum \\(k\\) for which some legal calendar has activated every vertex by the end of round \\(k\\).",
+      "id": "least-legal-completion",
+      "lean_fragment": "/-- The first round by which all vertices can be activated by a legal calendar. -/\nnoncomputable def YuWeightedBurning.burningNumber {V : Type*} [Fintype V]\n    (G : SimpleGraph V) (w : V → ℕ) (hG : G.Connected) : ℕ := by\n  classical\n  exact Nat.find (YuWeightedBurning.completionExists G w hG)\n\ntheorem YuWeightedBurning.burningNumber_isLeast {V : Type*} [Fintype V]\n    (G : SimpleGraph V) (w : V → ℕ) (hG : G.Connected) :\n    IsLeast {r | ∃ S : YuWeightedBurning.Calendar V,\n      YuWeightedBurning.Legal G w S ∧ YuWeightedBurning.Completes G w S r}\n      (YuWeightedBurning.burningNumber G w hG) := by\n  classical\n  refine ⟨Nat.find_spec (YuWeightedBurning.completionExists G w hG), ?_⟩\n  intro r hr\n  exact Nat.find_min' (YuWeightedBurning.completionExists G w hG) hr",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take the upper limit of \\(b_w(G)/\\sqrt{n w_{\\max}}\\) over all such graphs and delay functions as both \\(n\\) and \\(w_{\\max}\\) tend to infinity. Explicitly,\n\\[\nC^*=\\inf_{M\\in\\mathbb N}\\ \\sup_{\\substack{(G,w)\\\\ n\\ge M,\\ w_{\\max}\\ge M}}\n     \\frac{b_w(G)}{\\sqrt{n w_{\\max}}}.\n\\]",
+      "id": "normalization-and-joint-tail",
+      "lean_fragment": "noncomputable def YuWeightedBurning.burningRatio {V : Type*} [Fintype V]\n    (G : SimpleGraph V) (w : V → ℕ) (hG : G.Connected) : ℝ :=\n  (YuWeightedBurning.burningNumber G w hG : ℝ) /\n    Real.sqrt ((Fintype.card V : ℝ) * (YuWeightedBurning.maximumDelay w : ℝ))\n\n/-- The limsup when both graph order and maximum delay tend to infinity. -/\ndef YuWeightedBurning.IsJointLimsup (c : ℝ) : Prop :=\n  (∀ ε : ℝ, 0 < ε → ∃ M : ℕ,\n    ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.Connected) (w : V → ℕ),\n      (∀ v, 0 < w v) → M ≤ Fintype.card V → M ≤ YuWeightedBurning.maximumDelay w →\n      YuWeightedBurning.burningRatio G w hG ≤ c + ε) ∧\n  (∀ ε : ℝ, 0 < ε → ∀ M : ℕ, ∃ (V : Type) (finite : Fintype V),\n    letI := finite\n    ∃ (G : SimpleGraph V) (hG : G.Connected) (w : V → ℕ),\n      (∀ v, 0 < w v) ∧ M ≤ Fintype.card V ∧ M ≤ YuWeightedBurning.maximumDelay w ∧\n      c - ε < YuWeightedBurning.burningRatio G w hG)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. For every \\(\\varepsilon>0\\) there is an \\(M\\in\\mathbb N\\) such that every admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) has ratio at most \\(c+\\varepsilon\\).",
+      "id": "uniform-upper-approximation",
+      "lean_fragment": "  (∀ ε : ℝ, 0 < ε → ∃ M : ℕ,\n    ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.Connected) (w : V → ℕ),\n      (∀ v, 0 < w v) → M ≤ Fintype.card V → M ≤ YuWeightedBurning.maximumDelay w →\n      YuWeightedBurning.burningRatio G w hG ≤ c + ε) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. For every \\(\\varepsilon>0\\) and every \\(M\\in\\mathbb N\\) there is an admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) and ratio greater than \\(c-\\varepsilon\\).",
+      "id": "cofinal-lower-approximation",
+      "lean_fragment": "  (∀ ε : ℝ, 0 < ε → ∀ M : ℕ, ∃ (V : Type) (finite : Fintype V),\n    letI := finite\n    ∃ (G : SimpleGraph V) (hG : G.Connected) (w : V → ℕ),\n      (∀ v, 0 < w v) ∧ M ≤ Fintype.card V ∧ M ≤ YuWeightedBurning.maximumDelay w ∧\n      c - ε < YuWeightedBurning.burningRatio G w hG)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is \\(C^*=4/\\sqrt{15}\\)? For \\(c=4/\\sqrt{15}\\), this asks whether both of the following hold.",
+      "id": "specific-equality",
+      "lean_fragment": "/-- Yu, arXiv:2612.24508v1, Question 5.1, the explicitly proposed equality. -/\ndef wishpool_target_prop : Prop :=\n  YuWeightedBurning.IsJointLimsup (4 / Real.sqrt 15)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-0227f88d428b6c7ae3b262a7e8f3b894c4f53548",
+  "reading": {
+    "en": {
+      "contribution": "A proof determines the exact extremal constant. A disproof together with Yu's lower bound places the constant strictly above the proposed value and leaves the more general exact-value question open.",
+      "credit": "Abdoli Masinan, Ataiy, Mehrabiun, and Rahmani introduced vertex-weighted burning. Tianxing Yu proved the bounds and proposed this equality in the second sentence of Question 5.1.",
+      "motivation": "Yu's examples give a lower bound for the worst normalized burning time when graph order and maximum delay both grow. The question is whether any family can exceed that asymptotic bound.",
+      "statement": "Let \\(G\\) be a nonempty finite simple connected graph. Each vertex \\(v\\) has a positive integer transmission delay \\(w(v)\\). Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\).\n\nAll vertices are inactive before round \\(1\\). In each round a legal source calendar either leaves the round empty or selects one vertex that was inactive at the start of the round. A source activates immediately. A vertex \\(v\\) first activated in round \\(t\\) transmits fire to all its neighbors in round \\(t+w(v)\\). An inactive neighbor activates upon receiving fire. Each vertex retains its first activation time and stays active. Source selection and transmission in the same round occur concurrently. Define \\(b_w(G)\\) as the minimum \\(k\\) for which some legal calendar has activated every vertex by the end of round \\(k\\).\n\nTake the upper limit of \\(b_w(G)/\\sqrt{n w_{\\max}}\\) over all such graphs and delay functions as both \\(n\\) and \\(w_{\\max}\\) tend to infinity. Explicitly,\n\\[\nC^*=\\inf_{M\\in\\mathbb N}\\ \\sup_{\\substack{(G,w)\\\\ n\\ge M,\\ w_{\\max}\\ge M}}\n     \\frac{b_w(G)}{\\sqrt{n w_{\\max}}}.\n\\]\nIs \\(C^*=4/\\sqrt{15}\\)? For \\(c=4/\\sqrt{15}\\), this asks whether both of the following hold.\n\n1. For every \\(\\varepsilon>0\\) there is an \\(M\\in\\mathbb N\\) such that every admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) has ratio at most \\(c+\\varepsilon\\).\n2. For every \\(\\varepsilon>0\\) and every \\(M\\in\\mathbb N\\) there is an admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) and ratio greater than \\(c-\\varepsilon\\).",
+      "title": "Sharpness of Yu's asymptotic lower bound for vertex-weighted graph burning"
+    },
+    "zh": {
+      "contribution": "证明该等式即可确定极端渐近常数。若能否证，结合 Yu 已证明的下界即可断定常数严格更大，其确值仍待确定。",
+      "credit": "Abdoli Masinan、Ataiy、Mehrabiun 和 Rahmani 提出了顶点加权图燃烧模型。Tianxing Yu 证明了上下界，并在第 5.1 问的第二句提出这个等式。",
+      "motivation": "在图的阶数与最大传播延迟同时增长时，Yu 的构造为最坏情形下的归一化燃烧时间给出了下界。本题问是否还有图族能在渐近意义下超过这个下界。",
+      "statement": "设 \\(G\\) 为非空有限简单连通图，每个顶点 \\(v\\) 有正整数传播延迟 \\(w(v)\\)。记 \\(n=|V(G)|\\)、\\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\)。\n\n第 \\(1\\) 轮开始前，所有顶点均未激活。合法点火日历可以在每轮空过，或选取一个在该轮开始时尚未激活的顶点作为源点。源点当轮激活。顶点 \\(v\\) 若在第 \\(t\\) 轮首次激活，就在第 \\(t+w(v)\\) 轮向所有邻居传火。尚未激活的邻居收到火时立即激活。每个顶点保留首次激活的轮次，激活状态一直保留。同一轮内，源点选择与传火同时进行。将燃烧数 \\(b_w(G)\\) 定义为存在合法日历使所有顶点在第 \\(k\\) 轮结束时均已激活的最小轮次 \\(k\\)。\n\n遍历上述所有图与延迟函数，取比值 \\(b_w(G)/\\sqrt{n w_{\\max}}\\) 在 \\(n\\) 与 \\(w_{\\max}\\) 同时趋于无穷时的上极限。具体写作\n\\[\nC^*=\\inf_{M\\in\\mathbb N}\\ \\sup_{\\substack{(G,w)\\\\ n\\ge M,\\ w_{\\max}\\ge M}}\n     \\frac{b_w(G)}{\\sqrt{n w_{\\max}}}.\n\\]\n是否有 \\(C^*=4/\\sqrt{15}\\)？令 \\(c=4/\\sqrt{15}\\)，这等价于问以下两项是否都成立。\n\n1. 对任意 \\(\\varepsilon>0\\)，存在 \\(M\\in\\mathbb N\\)，使每个满足 \\(n\\ge M\\) 且 \\(w_{\\max}\\ge M\\) 的实例 \\((G,w)\\) 的比值都不超过 \\(c+\\varepsilon\\)。\n2. 对任意 \\(\\varepsilon>0\\) 和任意 \\(M\\in\\mathbb N\\)，存在一个满足 \\(n\\ge M\\) 且 \\(w_{\\max}\\ge M\\) 的实例 \\((G,w)\\)，其比值严格大于 \\(c-\\varepsilon\\)。",
+      "title": "Yu 的顶点加权图燃烧渐近下界是否最优"
+    }
+  },
+  "repository": "lean4human/L4H-20261218-184351-09F0-WeightedGraphBurningExtremalConstantEquality",
+  "review_scope": {
+    "boundary_cases": "Round zero has no activations. The same-round arrival permits a source if the vertex was inactive through the preceding round. A one-vertex graph completes in round one. Threshold zero includes every admissible instance and increasing the threshold eventually excludes each fixed finite instance.",
+    "correspondence": {
+      "conclusion": "The joint upper limit of the normalized least completion round equals four divided by the square root of fifteen.",
+      "correspondence": "The conjunction says that every sufficiently remote joint tail has a uniform upper estimate at c plus epsilon and that every joint tail contains an instance strictly above c minus epsilon. This is equivalent to equality of the infimum of the tail suprema with c.",
+      "definitions": "The round process uses an optional start-of-round source, first activation and a sending-vertex delay. Its least legal completion round is divided by the real square root of graph order times maximum delay.",
+      "hypotheses": "Quantify over all nonempty finite simple connected graphs with strictly positive integer vertex delays. Connectedness in Lean provides nonemptiness and finite instances can be represented by Fin types.",
+      "reviewer": "site-review-ROVaZ1Ux9UFOLnJxLTNyYx4jhCI1vJRF7Qg_EC09tic",
+      "scope": "This target selects the equality expressly asked in the second sentence. The first sentence asks for the exact value in general and may require a different value if the selected equality is false. The conclusion remains an open question in the cited version.",
+      "source_statement": "Yu, arXiv:2612.24508v1, page 10, Question 5.1, second sentence. HTML S5.Thmtheorem1 gives the exact radical and S5.p1 defines the joint limsup and its published bounds."
+    },
+    "dependencies": "The target uses Mathlib for simple-graph connectedness and walks, finite suprema, natural-number minimization and real square roots. Yu's Theorems 1.3(a) and 1.4(c) supply context for the open equality. The certificate here concerns source correspondence.",
+    "domains": "The graph is a Mathlib SimpleGraph on a finite type with connectedness. A vertex delay is a natural number with a pointwise positivity hypothesis. Rounds and the joint threshold are natural numbers. Epsilon and the normalized ratio are real.",
+    "nonvacuity": "For any threshold M use a connected path of max(1,M) vertices with constant delay max(1,M). Within each connected finite instance a single initial source gives finite completion. Yu's Theorem 1.3(a) gives witnesses for the strict lower approximation.",
+    "preparer": "site-publication-0227f88d428b6c7ae3b262a7e8f3b894c4f53548",
+    "reviewer": "site-review-ROVaZ1Ux9UFOLnJxLTNyYx4jhCI1vJRF7Qg_EC09tic",
+    "source_sha256": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666",
+    "target_digest": "c067a58eb7f5de6cafdeb2ff2b5857024a7cbccb69542d4744341403e92495eb"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Tianxing Yu"
+    ],
+    "locator": "Section 5, Question 5.1, page 10, the equality asked in the second sentence",
+    "path": "README.md",
+    "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani defined the burning model. Yu established the lower bound in Theorem 1.3(a) and the upper bound in Theorem 1.4(c), then asked whether the extremal constant equals the lower bound.",
+    "revision": "0227f88d428b6c7ae3b262a7e8f3b894c4f53548",
+    "sha256": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666"
+  },
+  "source_digest": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666",
+  "sources": {
+    "README.md": {
+      "sha256": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Real.Sqrt\nimport Mathlib.Combinatorics.SimpleGraph.Acyclic\nimport Mathlib.Data.Fintype.BigOperators\nimport Mathlib.Data.Nat.Find\n\n/-- Index `t` selects at most one source in round `t + 1`. -/\nabbrev YuWeightedBurning.Calendar (V : Type*) := ℕ → Option V\n\n/-- Activation through a round, with delay charged at the sending vertex. -/\ninductive YuWeightedBurning.ActiveBy {V : Type*} (G : SimpleGraph V) (w : V → ℕ)\n    (S : YuWeightedBurning.Calendar V) : ℕ → V → Prop\n  | source {t r : ℕ} {v : V} (h : S t = some v) (ht : t + 1 ≤ r) :\n      YuWeightedBurning.ActiveBy G w S r v\n  | transmit {t r : ℕ} {u v : V} (h : YuWeightedBurning.ActiveBy G w S t u)\n      (e : G.Adj u v) (ht : t + w u ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n\n/-- Source eligibility in round `t + 1` is checked through round `t`. -/\ndef YuWeightedBurning.Legal {V : Type*} (G : SimpleGraph V) (w : V → ℕ)\n    (S : YuWeightedBurning.Calendar V) : Prop :=\n  ∀ t v, S t = some v → ¬ YuWeightedBurning.ActiveBy G w S t v\n\ndef YuWeightedBurning.Completes {V : Type*} (G : SimpleGraph V) (w : V → ℕ)\n    (S : YuWeightedBurning.Calendar V) (r : ℕ) : Prop :=\n  ∀ v, YuWeightedBurning.ActiveBy G w S r v\n\ndef YuWeightedBurning.maximumDelay {V : Type*} [Fintype V] (w : V → ℕ) : ℕ :=\n  Finset.univ.sup w\n\nprivate theorem YuWeightedBurning.activeBy_mono {V : Type*} {G : SimpleGraph V}\n    {w : V → ℕ} {S : YuWeightedBurning.Calendar V} {r d : ℕ} {v : V}\n    (h : YuWeightedBurning.ActiveBy G w S r v) (hrd : r ≤ d) :\n    YuWeightedBurning.ActiveBy G w S d v := by\n  cases h with\n  | source hs ht => exact .source hs (ht.trans hrd)\n  | transmit hu e ht => exact .transmit hu e (ht.trans hrd)\n\nprivate theorem YuWeightedBurning.activeBy_round_pos {V : Type*} {G : SimpleGraph V}\n    {w : V → ℕ} {S : YuWeightedBurning.Calendar V} {r : ℕ} {v : V}\n    (h : YuWeightedBurning.ActiveBy G w S r v) : 0 < r := by\n  induction h with\n  | source _ ht => exact (Nat.zero_lt_succ _).trans_le ht\n  | transmit _ _ ht ih => exact ih.trans_le ((Nat.le_add_right _ _).trans ht)\n\nprivate theorem YuWeightedBurning.eventuallyActiveAlongWalk {V : Type*} {G : SimpleGraph V}\n    {w : V → ℕ} {S : YuWeightedBurning.Calendar V} {x y : V} (p : G.Walk x y) :\n    (∃ r, YuWeightedBurning.ActiveBy G w S r x) →\n      ∃ r, YuWeightedBurning.ActiveBy G w S r y := by\n  induction p with\n  | nil => exact fun h => h\n  | cons e p ih =>\n    intro h\n    obtain ⟨r, hr⟩ := h\n    exact ih ⟨_, YuWeightedBurning.ActiveBy.transmit hr e le_rfl⟩\n\nprivate theorem YuWeightedBurning.completionExists {V : Type*} [Fintype V]\n    (G : SimpleGraph V) (w : V → ℕ) (hG : G.Connected) :\n    ∃ r, ∃ S : YuWeightedBurning.Calendar V,\n      YuWeightedBurning.Legal G w S ∧ YuWeightedBurning.Completes G w S r := by\n  classical\n  obtain ⟨x⟩ := hG.nonempty\n  let S : YuWeightedBurning.Calendar V := fun t => if t = 0 then some x else none\n  have hSource : YuWeightedBurning.ActiveBy G w S 1 x :=\n    .source (show S 0 = some x by simp [S]) le_rfl\n  have hReach (v : V) : ∃ r, YuWeightedBurning.ActiveBy G w S r v :=\n    YuWeightedBurning.eventuallyActiveAlongWalk (Classical.choice (hG x v)) ⟨1, hSource⟩\n  let deadline (v : V) : ℕ := Classical.choose (hReach v)\n  refine ⟨Finset.univ.sup deadline, S, ?_, ?_⟩\n  · intro t v hSelect hActive\n    have ht : t = 0 := by\n      by_contra ht\n      simp [S, ht] at hSelect\n    subst t\n    exact (Nat.lt_irrefl 0) (YuWeightedBurning.activeBy_round_pos hActive)\n  · intro v\n    have hv : YuWeightedBurning.ActiveBy G w S (deadline v) v :=\n      Classical.choose_spec (hReach v)\n    exact YuWeightedBurning.activeBy_mono hv\n      (Finset.le_sup (f := deadline) (Finset.mem_univ v))\n\n/-- The first round by which all vertices can be activated by a legal calendar. -/\nnoncomputable def YuWeightedBurning.burningNumber {V : Type*} [Fintype V]\n    (G : SimpleGraph V) (w : V → ℕ) (hG : G.Connected) : ℕ := by\n  classical\n  exact Nat.find (YuWeightedBurning.completionExists G w hG)\n\ntheorem YuWeightedBurning.burningNumber_isLeast {V : Type*} [Fintype V]\n    (G : SimpleGraph V) (w : V → ℕ) (hG : G.Connected) :\n    IsLeast {r | ∃ S : YuWeightedBurning.Calendar V,\n      YuWeightedBurning.Legal G w S ∧ YuWeightedBurning.Completes G w S r}\n      (YuWeightedBurning.burningNumber G w hG) := by\n  classical\n  refine ⟨Nat.find_spec (YuWeightedBurning.completionExists G w hG), ?_⟩\n  intro r hr\n  exact Nat.find_min' (YuWeightedBurning.completionExists G w hG) hr\n\nnoncomputable def YuWeightedBurning.burningRatio {V : Type*} [Fintype V]\n    (G : SimpleGraph V) (w : V → ℕ) (hG : G.Connected) : ℝ :=\n  (YuWeightedBurning.burningNumber G w hG : ℝ) /\n    Real.sqrt ((Fintype.card V : ℝ) * (YuWeightedBurning.maximumDelay w : ℝ))\n\n/-- The limsup when both graph order and maximum delay tend to infinity. -/\ndef YuWeightedBurning.IsJointLimsup (c : ℝ) : Prop :=\n  (∀ ε : ℝ, 0 < ε → ∃ M : ℕ,\n    ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.Connected) (w : V → ℕ),\n      (∀ v, 0 < w v) → M ≤ Fintype.card V → M ≤ YuWeightedBurning.maximumDelay w →\n      YuWeightedBurning.burningRatio G w hG ≤ c + ε) ∧\n  (∀ ε : ℝ, 0 < ε → ∀ M : ℕ, ∃ (V : Type) (finite : Fintype V),\n    letI := finite\n    ∃ (G : SimpleGraph V) (hG : G.Connected) (w : V → ℕ),\n      (∀ v, 0 < w v) ∧ M ≤ Fintype.card V ∧ M ≤ YuWeightedBurning.maximumDelay w ∧\n      c - ε < YuWeightedBurning.burningRatio G w hG)\n\n/-- Yu, arXiv:2612.24508v1, Question 5.1, the explicitly proposed equality. -/\ndef wishpool_target_prop : Prop :=\n  YuWeightedBurning.IsJointLimsup (4 / Real.sqrt 15)\n",
+    "state": "preparing",
+    "target_digest": "c067a58eb7f5de6cafdeb2ff2b5857024a7cbccb69542d4744341403e92495eb"
+  },
+  "target_id": "proposition"
+}
