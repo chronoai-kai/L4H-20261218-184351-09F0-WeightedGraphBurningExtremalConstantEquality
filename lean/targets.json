@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "c067a58eb7f5de6cafdeb2ff2b5857024a7cbccb69542d4744341403e92495eb",
-      "source": {
-        "revision": "0227f88d428b6c7ae3b262a7e8f3b894c4f53548",
-        "path": "README.md",
-        "sha256": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666",
-        "authors": [
-          "Tianxing Yu"
-        ],
-        "locator": "Section 5, Question 5.1, page 10, the equality asked in the second sentence",
-        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani defined the burning model. Yu established the lower bound in Theorem 1.3(a) and the upper bound in Theorem 1.4(c), then asked whether the extremal constant equals the lower bound."
-      },
       "reading": {
         "en": {
           "statement": "Let \\(G\\) be a nonempty finite simple connected graph. Each vertex \\(v\\) has a positive integer transmission delay \\(w(v)\\). Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\).\n\nAll vertices are inactive before round \\(1\\). In each round a legal source calendar either leaves the round empty or selects one vertex that was inactive at the start of the round. A source activates immediately. A vertex \\(v\\) first activated in round \\(t\\) transmits fire to all its neighbors in round \\(t+w(v)\\). An inactive neighbor activates upon receiving fire. Each vertex retains its first activation time and stays active. Source selection and transmission in the same round occur concurrently. Define \\(b_w(G)\\) as the minimum \\(k\\) for which some legal calendar has activated every vertex by the end of round \\(k\\).\n\nTake the upper limit of \\(b_w(G)/\\sqrt{n w_{\\max}}\\) over all such graphs and delay functions as both \\(n\\) and \\(w_{\\max}\\) tend to infinity. Explicitly,\n\\[\nC^*=\\inf_{M\\in\\mathbb N}\\ \\sup_{\\substack{(G,w)\\\\ n\\ge M,\\ w_{\\max}\\ge M}}\n     \\frac{b_w(G)}{\\sqrt{n w_{\\max}}}.\n\\]\nIs \\(C^*=4/\\sqrt{15}\\)? For \\(c=4/\\sqrt{15}\\), this asks whether both of the following hold.\n\n1. For every \\(\\varepsilon>0\\) there is an \\(M\\in\\mathbb N\\) such that every admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) has ratio at most \\(c+\\varepsilon\\).\n2. For every \\(\\varepsilon>0\\) and every \\(M\\in\\mathbb N\\) there is an admissible \\((G,w)\\) with \\(n\\ge M\\) and \\(w_{\\max}\\ge M\\) and ratio greater than \\(c-\\varepsilon\\).",
@@ -35,7 +23,43 @@
           "title": "Yu 的顶点加权图燃烧渐近下界是否最优",
           "value": "证明该等式即可得到极端渐近常数的确值。否证该等式后，结合 Yu 的下界可知该常数严格大于所提的值，确值仍待确定。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "Round zero has no activations. The same-round arrival permits a source if the vertex was inactive through the preceding round. A one-vertex graph completes in round one. Threshold zero includes every admissible instance and increasing the threshold eventually excludes each fixed finite instance.",
+        "correspondence": {
+          "conclusion": "The joint upper limit of the normalized least completion round equals four divided by the square root of fifteen.",
+          "correspondence": "The conjunction says that every sufficiently remote joint tail has a uniform upper estimate at c plus epsilon and that every joint tail contains an instance strictly above c minus epsilon. This is equivalent to equality of the infimum of the tail suprema with c.",
+          "definitions": "The round process uses an optional start-of-round source, first activation and a sending-vertex delay. Its least legal completion round is divided by the real square root of graph order times maximum delay.",
+          "hypotheses": "Quantify over all nonempty finite simple connected graphs with strictly positive integer vertex delays. Connectedness in Lean provides nonemptiness and finite instances can be represented by Fin types.",
+          "reviewer": "site-review-ROVaZ1Ux9UFOLnJxLTNyYx4jhCI1vJRF7Qg_EC09tic",
+          "scope": "This target selects the equality expressly asked in the second sentence. The first sentence asks for the exact value in general and may require a different value if the selected equality is false. The conclusion remains an open question in the cited version.",
+          "source_statement": "Yu, arXiv:2612.24508v1, page 10, Question 5.1, second sentence. HTML S5.Thmtheorem1 gives the exact radical and S5.p1 defines the joint limsup and its published bounds."
+        },
+        "dependencies": "The target uses Mathlib for simple-graph connectedness and walks, finite suprema, natural-number minimization and real square roots. Yu's Theorems 1.3(a) and 1.4(c) supply context for the open equality. The certificate here concerns source correspondence.",
+        "domains": "The graph is a Mathlib SimpleGraph on a finite type with connectedness. A vertex delay is a natural number with a pointwise positivity hypothesis. Rounds and the joint threshold are natural numbers. Epsilon and the normalized ratio are real.",
+        "evidence": {
+          "audit_sha256": "a96c5ef68145e07bea17ac085ed53716450045953e63489d8c60a7a05c613bb9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "2f39faf54f10d46c32da8dd0dfb205d00e464129d94242b4f1f6529dfbecf415"
+        },
+        "nonvacuity": "For any threshold M use a connected path of max(1,M) vertices with constant delay max(1,M). Within each connected finite instance a single initial source gives finite completion. Yu's Theorem 1.3(a) gives witnesses for the strict lower approximation.",
+        "preparer": "site-publication-0227f88d428b6c7ae3b262a7e8f3b894c4f53548",
+        "reviewer": "site-review-ROVaZ1Ux9UFOLnJxLTNyYx4jhCI1vJRF7Qg_EC09tic",
+        "source_sha256": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666",
+        "target_digest": "c067a58eb7f5de6cafdeb2ff2b5857024a7cbccb69542d4744341403e92495eb"
+      },
+      "source": {
+        "authors": [
+          "Tianxing Yu"
+        ],
+        "locator": "Section 5, Question 5.1, page 10, the equality asked in the second sentence",
+        "path": "README.md",
+        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani defined the burning model. Yu established the lower bound in Theorem 1.3(a) and the upper bound in Theorem 1.4(c), then asked whether the extremal constant equals the lower bound.",
+        "revision": "0227f88d428b6c7ae3b262a7e8f3b894c4f53548",
+        "sha256": "c3b3433aacda31afdfe552c5e7a7a796bf5e93ffe624c82d6044cc6b93ba3666"
+      },
+      "state": "ready",
+      "target_digest": "c067a58eb7f5de6cafdeb2ff2b5857024a7cbccb69542d4744341403e92495eb"
     }
   }
 }
